@@ -2,6 +2,21 @@ use std::os::unix::net::UnixStream;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::io::Write;
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct ActiveWorkspace {
+    id: usize,
+    name: String,
+    monitor: String,
+    monitorID: usize,
+    windows: usize,
+    hasfullscreen: bool,
+    lastwindow: String,
+    lastwindowtitle: String,
+    ispersistent: bool,
+    tiledLayout: String,
+}
 
 fn get_socket(write: bool) -> UnixStream {
     let Ok(xdg_runtime_dir) = std::env::var("XDG_RUNTIME_DIR") else {
@@ -33,7 +48,8 @@ fn get_socket(write: bool) -> UnixStream {
 fn main() {
     // listen();
     let r = hyprctl("j/activeworkspace");
-    println!("r = {:?}", r);
+    let json: ActiveWorkspace = serde_json::from_str(r.as_str()).unwrap();
+    println!("json = {:#?}", json);
 }
 
 fn listen() {
