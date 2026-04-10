@@ -4,6 +4,15 @@ use std::io::Read;
 use std::io::Write;
 
 #[derive(Serialize, Deserialize, Debug)]
+#[serde(rename_all = "lowercase")]
+pub enum Layout {
+    Dwindle,
+    Master,
+    Scrolling,
+    Monocle,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
 pub struct ActiveWorkspace {
     id: usize,
     name: String,
@@ -19,7 +28,7 @@ pub struct ActiveWorkspace {
     last_window_title: String,
     ispersistent: bool,
     #[serde(rename = "tiledLayout")]
-    tiled_layout: String,
+    tiled_layout: Layout,
 }
 
 pub fn exec(request: &str) -> String {
