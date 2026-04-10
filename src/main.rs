@@ -3,7 +3,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::io::Write;
 
-fn get_socket() -> UnixStream {
+fn get_socket(write: bool) -> UnixStream {
     let Ok(xdg_runtime_dir) = std::env::var("XDG_RUNTIME_DIR") else {
         panic!("XDG_RUNTIME_DIR env var is not set");
     };
@@ -12,11 +12,20 @@ fn get_socket() -> UnixStream {
         panic!("HYPRLAND_INSTANCE_SIGNATURE env var is not set");
     };
 
-    let socket_path = PathBuf::from(xdg_runtime_dir).join("hypr").join(hyprland_sig).join(".socket2.sock");
+    let socket_name = if write {
+        ".socket.sock"
+    } else {
+        ".socket2.sock"
+    };
+
+    let socket_path = PathBuf::from(xdg_runtime_dir)
+        .join("hypr")
+        .join(hyprland_sig)
+        .join(socket_name);
     println!("socket path = {socket_path:?}");
 
-    let Ok(stream) = UnixStream::connect(socket_path) else {
-        panic!("UnixStream could not connect to socket");
+    let Ok(stream) = UnixStream::connect(socket_path.as_path()) else {
+        panic!("UnixStream could not connect to socket {socket_path:?}");
     };
 
     stream
@@ -27,7 +36,7 @@ fn main() {
 }
 
 fn listen() {
-    let mut stream = get_socket();
+    let mut stream = get_socket(false);
 
     loop {
         let mut buf = [0; 4096];
@@ -72,4 +81,13 @@ fn notify(params: &str) {
     if let Err(e) = result {
         println!("Failed to send notification: {e}");
     }
+}
+
+fn hyprctl(socket_dir: &Path, request: &str) -> String {
+    let path = socket_dir.join(".socket.sock");
+    let mut stream = UnixStream::connect(path).unwrap();
+    stream.write_all(request.as_bytes()).unwrap();
+    let mut response = String::new();
+    stream.read_to_string(&mut response).unwrap();
+    response
 }
