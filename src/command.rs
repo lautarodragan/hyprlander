@@ -17,7 +17,7 @@ pub struct ActiveWorkspace {
     tiledLayout: String,
 }
 
-pub fn hyprctl(request: &str) -> String {
+pub fn exec(request: &str) -> String {
     let mut stream = get_socket(true);
     stream.write_all(request.as_bytes()).unwrap();
     let mut response = String::new();
@@ -26,6 +26,6 @@ pub fn hyprctl(request: &str) -> String {
 }
 
 pub fn get_active_workspace() -> ActiveWorkspace {
-    let r = hyprctl("j/activeworkspace");
+    let r = exec("j/activeworkspace");
     serde_json::from_str(r.as_str()).unwrap()
 }

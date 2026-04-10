@@ -6,7 +6,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::io::Write;
 use serde::{Deserialize, Serialize};
-use crate::command::{get_active_workspace, hyprctl, ActiveWorkspace};
+use crate::command::{get_active_workspace, exec, ActiveWorkspace};
 use crate::get_socket::get_socket;
 
 fn main() {
