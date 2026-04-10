@@ -1,18 +1,14 @@
 mod command;
 mod get_socket;
 
-use std::os::unix::net::UnixStream;
 use std::io::Read;
-use std::path::{Path, PathBuf};
-use std::io::Write;
-use serde::{Deserialize, Serialize};
-use crate::command::{get_active_workspace, exec, ActiveWorkspace};
+use crate::command::{get_active_workspace};
 use crate::get_socket::get_socket;
 
 fn main() {
-    // listen();
     let ws = get_active_workspace();
     println!("{:#?}", ws);
+    listen();
 }
 
 fn listen() {
