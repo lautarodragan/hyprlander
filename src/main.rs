@@ -1,7 +1,7 @@
 mod command;
 mod get_socket;
 
-use crate::command::{exec, get_active_workspace, Layout};
+use crate::command::{exec, exec_batch, get_active_workspace, Layout};
 use crate::get_socket::get_socket;
 use std::io::Read;
 
@@ -44,16 +44,22 @@ fn listen() {
                 match ws.tiled_layout {
                     Layout::Dwindle => {
                         println!("layout = dwindle");
-                        let r = exec("[[BATCH]]keyword unbind $mod1, Tab ; keyword bind $mod1,Tab,cyclenext");
+                        let r = exec_batch([
+                            "keyword unbind $mod1, Tab",
+                            "keyword bind $mod1,Tab,cyclenext",
+                        ]);
                         println!("{:?}", r);
                     }
                     Layout::Master => {
                         println!("layout = master");
-                        let r = exec("[[BATCH]]keyword unbind $mod1, Tab ; keyword bind $mod1,Tab,layoutmsg, focus r");
-                        println!("{:?}", r);
                     }
                     Layout::Scrolling => {
                         println!("layout = scrolling");
+                        let r = exec_batch([
+                            "keyword unbind $mod1, Tab",
+                            "keyword bind $mod1,Tab,layoutmsg, focus r",
+                        ]);
+                        println!("{:?}", r);
                     }
                     Layout::Monocle => {
                         println!("layout = monocle");

@@ -32,8 +32,18 @@ pub struct ActiveWorkspace {
 }
 
 pub fn exec(request: &str) -> String {
+    exec_batch([request])
+}
+
+pub fn exec_batch<'a>(requests: impl AsRef<[&'a str]>) -> String {
+    let requests = requests.as_ref();
     let mut stream = get_socket(true);
-    stream.write_all(request.as_bytes()).unwrap();
+    if requests.len() > 1 {
+        stream.write_all("[[BATCH]]".as_bytes()).unwrap();
+    }
+    for part in requests {
+        stream.write_all(part.as_bytes()).unwrap();
+    }
     let mut response = String::new();
     stream.read_to_string(&mut response).unwrap();
     response
