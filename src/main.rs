@@ -32,7 +32,7 @@ fn main() {
             continue;
         };
 
-        let lines: Vec<&str> = string.split("\n").filter(|l| !l.is_empty()).collect();
+        let lines: Vec<&str> = string.lines().filter(|l| !l.is_empty()).collect();
 
         for line in lines {
             let parts: Vec<&str> = line.split(">>").collect();
