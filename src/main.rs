@@ -23,7 +23,8 @@ fn main() {
 
         let num_read = stream.read(&mut buf).unwrap();
         if num_read == 0 {
-            break;
+            println!("Zero bytes read?");
+            continue;
         }
         let buf = &buf[..num_read];
         let Ok(string) = String::from_utf8(buf.to_vec()) else {
