@@ -1,55 +1,18 @@
+mod command;
+mod get_socket;
+
 use std::os::unix::net::UnixStream;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::io::Write;
 use serde::{Deserialize, Serialize};
-
-#[derive(Serialize, Deserialize, Debug)]
-pub struct ActiveWorkspace {
-    id: usize,
-    name: String,
-    monitor: String,
-    monitorID: usize,
-    windows: usize,
-    hasfullscreen: bool,
-    lastwindow: String,
-    lastwindowtitle: String,
-    ispersistent: bool,
-    tiledLayout: String,
-}
-
-fn get_socket(write: bool) -> UnixStream {
-    let Ok(xdg_runtime_dir) = std::env::var("XDG_RUNTIME_DIR") else {
-        panic!("XDG_RUNTIME_DIR env var is not set");
-    };
-
-    let Ok(hyprland_sig) = std::env::var("HYPRLAND_INSTANCE_SIGNATURE") else {
-        panic!("HYPRLAND_INSTANCE_SIGNATURE env var is not set");
-    };
-
-    let socket_name = if write {
-        ".socket.sock"
-    } else {
-        ".socket2.sock"
-    };
-
-    let socket_path = PathBuf::from(xdg_runtime_dir)
-        .join("hypr")
-        .join(hyprland_sig)
-        .join(socket_name);
-
-    let Ok(stream) = UnixStream::connect(socket_path.as_path()) else {
-        panic!("UnixStream could not connect to socket {socket_path:?}");
-    };
-
-    stream
-}
+use crate::command::{get_active_workspace, hyprctl, ActiveWorkspace};
+use crate::get_socket::get_socket;
 
 fn main() {
     // listen();
-    let r = hyprctl("j/activeworkspace");
-    let json: ActiveWorkspace = serde_json::from_str(r.as_str()).unwrap();
-    println!("json = {:#?}", json);
+    let ws = get_active_workspace();
+    println!("{:#?}", ws);
 }
 
 fn listen() {
@@ -98,12 +61,4 @@ fn notify(params: &str) {
     if let Err(e) = result {
         println!("Failed to send notification: {e}");
     }
-}
-
-fn hyprctl(request: &str) -> String {
-    let mut stream = get_socket(true);
-    stream.write_all(request.as_bytes()).unwrap();
-    let mut response = String::new();
-    stream.read_to_string(&mut response).unwrap();
-    response
 }
