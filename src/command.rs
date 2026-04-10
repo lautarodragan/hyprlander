@@ -8,13 +8,18 @@ pub struct ActiveWorkspace {
     id: usize,
     name: String,
     monitor: String,
-    monitorID: usize,
+    #[serde(rename = "monitorID")]
+    monitor_id: usize,
     windows: usize,
-    hasfullscreen: bool,
-    lastwindow: String,
-    lastwindowtitle: String,
+    #[serde(rename = "hasfullscreen")]
+    has_fullscreen: bool,
+    #[serde(rename = "lastwindow")]
+    last_window: String,
+    #[serde(rename = "lastwindowtitle")]
+    last_window_title: String,
     ispersistent: bool,
-    tiledLayout: String,
+    #[serde(rename = "tiledLayout")]
+    tiled_layout: String,
 }
 
 pub fn exec(request: &str) -> String {
