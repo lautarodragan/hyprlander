@@ -1,8 +1,9 @@
 use std::os::unix::net::UnixStream;
 use std::io::Read;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::io::Write;
 
-fn main() {
+fn get_socket() -> UnixStream {
     let Ok(xdg_runtime_dir) = std::env::var("XDG_RUNTIME_DIR") else {
         panic!("XDG_RUNTIME_DIR env var is not set");
     };
@@ -14,9 +15,19 @@ fn main() {
     let socket_path = PathBuf::from(xdg_runtime_dir).join("hypr").join(hyprland_sig).join(".socket2.sock");
     println!("socket path = {socket_path:?}");
 
-    let Ok(mut stream) = UnixStream::connect(socket_path) else {
+    let Ok(stream) = UnixStream::connect(socket_path) else {
         panic!("UnixStream could not connect to socket");
     };
+
+    stream
+}
+
+fn main() {
+    listen();
+}
+
+fn listen() {
+    let mut stream = get_socket();
 
     loop {
         let mut buf = [0; 4096];
