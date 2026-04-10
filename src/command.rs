@@ -1,7 +1,7 @@
-use std::io::Write;
-use std::io::Read;
-use serde::{Deserialize, Serialize};
 use crate::get_socket::get_socket;
+use serde::{Deserialize, Serialize};
+use std::io::Read;
+use std::io::Write;
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct ActiveWorkspace {

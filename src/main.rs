@@ -1,9 +1,9 @@
 mod command;
 mod get_socket;
 
-use std::io::Read;
-use crate::command::{get_active_workspace};
+use crate::command::get_active_workspace;
 use crate::get_socket::get_socket;
+use std::io::Read;
 
 fn main() {
     let ws = get_active_workspace();
