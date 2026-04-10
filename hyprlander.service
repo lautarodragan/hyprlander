@@ -1,0 +1,14 @@
+[Unit]
+Description=Hyprlander
+# After=graphical-session.target
+
+[Service]
+ExecStartPre=sleep 3
+ExecSearchPath=/usr/local/bin:/usr/bin:/bin:%h/.local/bin:%h/.cargo/bin
+Environment="PATH=/usr/local/bin:/usr/bin:/bin:%h/.local/bin:%h/.cargo/bin"
+ExecStart=hyprlander
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
