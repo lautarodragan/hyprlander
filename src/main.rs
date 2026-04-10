@@ -42,22 +42,22 @@ fn main() {
             println!("{event}: {params}");
 
             if event == "workspace" {
-                notify();
+                notify(params);
             }
         }
     }
 }
 
-fn notify() {
+fn notify(params: &str) {
     let proc = std::process::Command::new("notify-send")
         .arg("-r")
-        .arg("501")
+        .arg("502")
         .arg("-a")
         .arg("Hyprlander")
         .arg("-t")
         .arg("4000")
         .arg("Workspace")
-        .arg("123456")
+        .arg(params)
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
         .spawn();
