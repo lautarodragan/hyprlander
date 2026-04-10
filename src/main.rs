@@ -50,14 +50,7 @@ fn main() {
 
 fn notify(params: &str) {
     let proc = std::process::Command::new("notify-send")
-        .arg("-r")
-        .arg("502")
-        .arg("-a")
-        .arg("Hyprlander")
-        .arg("-t")
-        .arg("4000")
-        .arg("Workspace")
-        .arg(params)
+        .args(["-r", "502", "-a", "Hyprlander", "-t", "4000", "Workspace", params])
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
         .spawn();
