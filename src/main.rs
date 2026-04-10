@@ -1,6 +1,6 @@
 use std::os::unix::net::UnixStream;
 use std::io::Read;
-use std::{io::BufRead, path::PathBuf, thread};
+use std::path::PathBuf;
 
 fn main() {
     let Ok(xdg_runtime_dir) = std::env::var("XDG_RUNTIME_DIR") else {
@@ -49,19 +49,15 @@ fn main() {
 }
 
 fn notify(params: &str) {
-    let proc = std::process::Command::new("notify-send")
-        .args(["-r", "502", "-a", "Hyprlander", "-t", "4000", "Workspace", params])
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::piped())
-        .spawn();
-    let Ok(mut proc) = proc else {
-        println!("Failed to spawn notify-send");
-        return;
-    };
-    let stdout = proc.stdout.as_mut().unwrap();
-    let stdout_reader = std::io::BufReader::new(stdout);
+    let result = notify_rust::Notification::new()
+        .appname("Hyprlander")
+        .summary("Workspace")
+        .body(params)
+        .id(502)
+        .timeout(4000)
+        .show();
 
-    for line in stdout_reader.lines() {
-        println!("notify-send: {line:?}");
+    if let Err(e) = result {
+        println!("Failed to send notification: {e}");
     }
 }
