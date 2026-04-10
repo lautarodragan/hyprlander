@@ -14,21 +14,21 @@ pub enum Layout {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct ActiveWorkspace {
-    id: usize,
-    name: String,
-    monitor: String,
+    pub id: usize,
+    pub name: String,
+    pub monitor: String,
     #[serde(rename = "monitorID")]
-    monitor_id: usize,
-    windows: usize,
+    pub monitor_id: usize,
+    pub windows: usize,
     #[serde(rename = "hasfullscreen")]
-    has_fullscreen: bool,
+    pub has_fullscreen: bool,
     #[serde(rename = "lastwindow")]
-    last_window: String,
+    pub last_window: String,
     #[serde(rename = "lastwindowtitle")]
-    last_window_title: String,
-    ispersistent: bool,
+    pub last_window_title: String,
+    pub ispersistent: bool,
     #[serde(rename = "tiledLayout")]
-    tiled_layout: Layout,
+    pub tiled_layout: Layout,
 }
 
 pub fn exec(request: &str) -> String {

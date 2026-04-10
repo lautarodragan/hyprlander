@@ -1,13 +1,11 @@
 mod command;
 mod get_socket;
 
-use crate::command::get_active_workspace;
+use crate::command::{get_active_workspace, Layout};
 use crate::get_socket::get_socket;
 use std::io::Read;
 
 fn main() {
-    let ws = get_active_workspace();
-    println!("{:#?}", ws);
     listen();
 }
 
@@ -36,10 +34,27 @@ fn listen() {
                 println!("unexpected hyprland message format: {line}");
                 continue;
             };
-            println!("{event}: {params}");
+            // println!("{event}: {params}");
 
             if event == "workspace" {
                 notify(params);
+                let ws = get_active_workspace();
+                // println!("{:#?}", ws);
+
+                match ws.tiled_layout {
+                    Layout::Dwindle => {
+                        println!("layout = dwindle");
+                    }
+                    Layout::Master => {
+                        println!("layout = master");
+                    }
+                    Layout::Scrolling => {
+                        println!("layout = scrolling");
+                    }
+                    Layout::Monocle => {
+                        println!("layout = monocle");
+                    }
+                }
             }
         }
     }
