@@ -22,7 +22,6 @@ fn get_socket(write: bool) -> UnixStream {
         .join("hypr")
         .join(hyprland_sig)
         .join(socket_name);
-    println!("socket path = {socket_path:?}");
 
     let Ok(stream) = UnixStream::connect(socket_path.as_path()) else {
         panic!("UnixStream could not connect to socket {socket_path:?}");
@@ -32,7 +31,9 @@ fn get_socket(write: bool) -> UnixStream {
 }
 
 fn main() {
-    listen();
+    // listen();
+    let r = hyprctl("j/activeworkspace");
+    println!("r = {:?}", r);
 }
 
 fn listen() {
@@ -83,9 +84,8 @@ fn notify(params: &str) {
     }
 }
 
-fn hyprctl(socket_dir: &Path, request: &str) -> String {
-    let path = socket_dir.join(".socket.sock");
-    let mut stream = UnixStream::connect(path).unwrap();
+fn hyprctl(request: &str) -> String {
+    let mut stream = get_socket(true);
     stream.write_all(request.as_bytes()).unwrap();
     let mut response = String::new();
     stream.read_to_string(&mut response).unwrap();
